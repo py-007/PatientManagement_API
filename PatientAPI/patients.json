@@ -1,0 +1,47 @@
+{
+  "P001": {
+    "name": "Rahul Sharma",
+    "age": 32,
+    "address": "Delhi",
+    "height": 170,
+    "weight": 72,
+    "bmi": 24.9,
+    "verdict": "Normal"
+  },
+  "P002": {
+    "name": "Anita Verma",
+    "age": 28,
+    "address": "Mumbai",
+    "height": 160,
+    "weight": 85,
+    "bmi": 33.2,
+    "verdict": "Obese"
+  },
+  "P003": {
+    "name": "Rohan Gupta",
+    "age": 45,
+    "address": "Bangalore",
+    "height": 175,
+    "weight": 68,
+    "bmi": 22.2,
+    "verdict": "Normal"
+  },
+  "P004": {
+    "name": "Priya Singh",
+    "age": 35,
+    "address": "Lucknow",
+    "height": 158,
+    "weight": 50,
+    "bmi": 20.0,
+    "verdict": "Healthy"
+  },
+  "P005": {
+    "name": "Amit Kumar",
+    "age": 40,
+    "address": "Jaipur",
+    "height": 168,
+    "weight": 95,
+    "bmi": 33.7,
+    "verdict": "Obese"
+  }
+}
