@@ -1,62 +1,81 @@
-# l1 = [10,20,14]
-# new = sorted(l1,reverse=True)
-# print(new)
+from pydantic import BaseModel,EmailStr,Field,field_validator,model_validator,computed_field
+from typing import List,Dict,Optional,Annotated
+from fastapi import FastAPI,HTTPException
 
-# l1 = ['Kitesss in the sky','Hello guys','Python']
-# new = sorted(l1,key=len,reverse=True)
-# print(new)
 
-p1 = {
-  "P001": {
-    "name": "Rahul Sharma",
-    "age": 32,
-    "address": "Delhi",
-    "height": 170,
-    "weight": 72,
-    "bmi": 24.9,
-    "verdict": "Normal"
-  },
-  "P002": {
-    "name": "Anita Verma",
-    "age": 28,
-    "address": "Mumbai",
-    "height": 160,
-    "weight": 85,
-    "bmi": 33.2,
-    "verdict": "Obese"
-  },
-  "P003": {
-    "name": "Rohan Gupta",
-    "age": 45,
-    "address": "Bangalore",
-    "height": 175,
-    "weight": 68,
-    "bmi": 22.2,
-    "verdict": "Normal"
-  },
-  "P004": {
-    "name": "Priya Singh",
-    "age": 35,
-    "address": "Lucknow",
-    "height": 158,
-    "weight": 50,
-    "bmi": 20.0,
-    "verdict": "Healthy"
-  },
-  "P005": {
-    "name": "Amit Kumar",
-    "age": 40,
-    "address": "Jaipur",
-    "height": 168,
-    "weight": 95,
-    "bmi": 33.7,
-    "verdict": "Obese"
-  }
-}
+class Patient(BaseModel):
+    name: str
+    age: Annotated[Optional[int],Field(default=20,description="Age should be greater than 18 and less than 70",examples=25)]
+    weight : float = Field(strict=True)
+    height : float = Field(strict=True)
+    married : Annotated[Optional[bool],Field(default=False,description='Enter True if you are married',examples='True')]
+    email: str
+    allergies : Optional[List[str]] = None
+    contact_details: Dict[str,str]
 
-print(p1.values())
 
-print("="*50)
+    @field_validator('age')
+    @classmethod
+    def validate_age(cls,value):
+        if 0 < value < 100:
+            return value
+        raise HTTPException(status_code=400,detail='Age should be in between 0 and 100')
+    
+    @field_validator('email')
+    @classmethod
+    def email_validate(cls,value):
+        valid_domains = ['hdfc.com','icici.com']
+        domain = value.split('@')[-1]
+        if domain not in valid_domains:
+            raise HTTPException(status_code=400,detail='Account should be avialable in hdfc or icici')
+        return value
+    
+    @field_validator('name')
+    @classmethod
+    def transform_name(cls,value):
+        return value.upper()
+    
+    @model_validator(mode='after')
+    def contact_validate(self):
+        if self.age > 60 and 'emergency_contact' not in self.contact_details:
+            raise HTTPException(status_code=400,detail="Patient older than 60 must have an emergency contact ")
+        return self
+    
+    @computed_field
+    @property
+    def bmi(self)-> float:
+        bmi_val = self.weight/(self.height **2)
+        return bmi_val
+    
+    @computed_field
+    @property
+    def verdict(self)->str:
+        if self.bmi < 18:
+            result = 'Underweight'
+        elif self.bmi < 25:
+            result = 'Normal'
+        else:
+            result = 'Overweight'
+        return result
 
-sorted_data = sorted(p1.values(),key = lambda x:x.get('height',0),reverse = True)
-print(sorted_data)
+def insert_patient(patient: Patient):
+    print(f"Name is --",patient.name)
+    print(f"Age is --",patient.age)
+    print(f"Weight is --",patient.weight)
+    print(f"Allergies --",patient.allergies)
+    print(f"Allergies --",patient.allergies)
+    print(f"Is_married -",patient.married)
+    print(f"Email is -",patient.email)
+    print(f"BMI is -",patient.bmi)
+    print(f"Verdict  -",patient.verdict)
+    print("Data is inserted to the Database")
+
+patient_data = {'name':'Vivek','age':70,'height':1.5,'weight':45,'contact_details':{'emergency_contact':'987654321','phno':'98765432','address':'Noida'},'email':'chandan@hdfc.com'}
+patient1 = Patient(**patient_data)  # Performing Validation
+insert_patient(patient1)
+
+
+def update_patient(patient:Patient):
+    print("Data is updated successfully")
+  
+update_patient(patient1)
